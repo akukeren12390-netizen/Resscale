@@ -31,7 +31,11 @@ jobs:
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-28 \
             -DCMAKE_BUILD_TYPE=Release
-          cmake --build build -j
+          if ! cmake --build build -j > build.log 2>&1; then
+            echo "===== DAFTAR ERROR ====="
+            grep -n -A3 "error:" build.log | head -80
+            exit 1
+          fi
 
       - name: Bungkus .levipack
         run: |
