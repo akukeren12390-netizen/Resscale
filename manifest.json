@@ -1,0 +1,7 @@
+{
+  "name": "ResScale",
+  "version": "1.0.0",
+  "author": "kamu",
+  "type": "preload-native",
+  "entry": "libresscale.so"
+}
