@@ -10,6 +10,9 @@
 // Nilai terakhir disimpan di:
 //   /storage/emulated/0/Android/data/<package>/files/resscale.txt
 // dan dibaca lagi saat game dimulai.
+//
+// WAJIB dibuild dengan SDK preloader-android (header <pl/...>) yang versinya
+// sama dengan LeviLauncher yang terpasang. Lihat catatan di balasan.
 
 #include <pl/Mod.hpp>
 #include <pl/ModMenu.hpp>
@@ -74,7 +77,10 @@ extern "C" __attribute__((visibility("default"))) void resscale_set_percent(
     percent = std::clamp(percent, MIN_PERCENT, MAX_PERCENT);
     if (percent == g_percent.load()) return;
     g_percent.store(percent);
-    applyScale();
+    // Sengaja tidak memanggil applyScale() di sini: kalau ukuran buffer diubah
+    // saat game jalan, game tidak tahu dan tetap menggambar dengan ukuran lama,
+    // sehingga tampilan terlihat ter-zoom. Skala baru dipakai saat surface
+    // dibuat (restart game), karena saat itu game membaca ukuran yang benar.
 }
 
 // ---------------------------------------------------------------- config
@@ -146,7 +152,6 @@ static EGLSurface my_eglCreateWindowSurface(EGLDisplay dpy, EGLConfig cfg,
     }
     return g_orig(dpy, cfg, win, attribs);
 }
-
 // ------------------------------------------------------------- GOT patch
 
 static bool patchSlot(void** slot) {
@@ -299,7 +304,7 @@ public:
         g_on.store(true);
         return pl::modmenu::ModuleBuilder(ModuleId, "Resolution Scale")
             .modId(getSelf().getId())
-            .description("Atur resolusi render 10% - 100%.")
+            .description("Atur resolusi render 10% - 100%. Berlaku setelah game ditutup lalu dibuka lagi.")
             .defaultEnabled(true)
             .onToggle([](std::string_view, bool enabled) {
                 g_on.store(enabled);
